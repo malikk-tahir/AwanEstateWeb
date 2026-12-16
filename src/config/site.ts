@@ -12,9 +12,12 @@ export const siteConfig = {
     "Awan Real Estate and Constructors develops, builds and markets residential and commercial properties, guiding buyers and investors from first visit to final handover.",
   tagline: "Defining the standards of real estate development",
   contact: {
-    phoneDisplay: "+00 000 000 0000",
-    phoneHref: "tel:+000000000000",
+    phoneDisplay: "+92 333 5102235",
+    phoneHref: "tel:+923335102235",
     email: "info@example.com",
+    /** WhatsApp number with country code, e.g. +92 333 5102235 (spaces, + and dashes are ignored). */
+    whatsappNumber: "+923335102235",
+    whatsappMessage: "Hello Awan Real Estate, I would like to know more about your properties.",
     addressLine1: "Office address, Street name",
     addressLine2: "City, Country",
   },

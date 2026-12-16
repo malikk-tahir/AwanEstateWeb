@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert, CircleCheck } from "lucide-react";
-import { submitInquiry } from "@/app/actions";
+import { inquiryMessage, whatsappLink } from "@/lib/whatsapp";
 import {
   inquirySchema,
   propertyInterests,
@@ -13,7 +13,7 @@ import {
 } from "@/lib/validations";
 import { Button } from "@/components/ui/Button";
 
-type Status = { type: "idle" } | { type: "success" } | { type: "error"; message: string };
+type Status = { type: "idle" } | { type: "sent"; href: string };
 
 type FieldProps = {
   id: string;
@@ -46,25 +46,19 @@ export function ContactForm() {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<InquiryInput, unknown, InquiryValues>({
     resolver: zodResolver(inquirySchema),
     mode: "onTouched",
   });
 
-  const onSubmit = async (values: InquiryValues) => {
-    setStatus({ type: "idle" });
-    try {
-      const result = await submitInquiry(values);
-      if (result.ok) {
-        reset();
-        setStatus({ type: "success" });
-      } else {
-        setStatus({ type: "error", message: result.message });
-      }
-    } catch {
-      setStatus({ type: "error", message: "Something went wrong. Please try again in a moment." });
-    }
+  // Valid inquiries are sent to the owner's WhatsApp with the details pre-filled.
+  // Same-tab navigation is used because popup blockers can stop window.open here.
+  const onSubmit = (values: InquiryValues) => {
+    const href = whatsappLink(inquiryMessage(values));
+    reset();
+    setStatus({ type: "sent", href });
+    window.location.assign(href);
   };
 
   const describedBy = (name: keyof InquiryInput) => (errors[name] ? `inquiry-${name}-error` : undefined);
@@ -145,23 +139,22 @@ export function ContactForm() {
           Required fields are marked *
         </p>
         <div className="flex md:justify-end">
-          <Button type="submit" variant="black" disabled={isSubmitting} aria-busy={isSubmitting}>
-            {isSubmitting ? "Sending..." : "Schedule a Call"}
+          <Button type="submit" variant="black">
+            Send on WhatsApp
           </Button>
         </div>
       </div>
 
       <div aria-live="polite" className="empty:hidden">
-        {status.type === "success" && (
+        {status.type === "sent" && (
           <p className="mt-5 flex items-center gap-2 rounded-[20px] bg-white px-5 py-3.5 font-medium text-ink">
             <CircleCheck className="size-5 shrink-0 text-brand" aria-hidden="true" />
-            Thank you! Your inquiry has been received. Our team will contact you shortly.
-          </p>
-        )}
-        {status.type === "error" && (
-          <p role="alert" className="mt-5 flex items-center gap-2 rounded-[20px] bg-ink px-5 py-3.5 font-medium text-white">
-            <CircleAlert className="size-5 shrink-0" aria-hidden="true" />
-            {status.message}
+            <span>
+              Opening WhatsApp with your details. Just press send there.{" "}
+              <a href={status.href} className="underline hover:text-brand">
+                Not opening? Click here
+              </a>
+            </span>
           </p>
         )}
       </div>
