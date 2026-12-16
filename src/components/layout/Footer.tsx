@@ -81,7 +81,7 @@ export function Footer() {
 
         <div className="grid items-center gap-x-7.5 sm:grid-cols-12">
           <div className="mb-[30px] flex justify-center sm:col-span-12 md:col-span-4 md:mb-0 xl:col-span-5">
-            <Logo width={365} />
+            <Logo width={265} />
           </div>
           <address className="not-italic sm:col-span-7 md:col-span-4">
             <p className="mb-2.5 text-ink sm:mb-0">
