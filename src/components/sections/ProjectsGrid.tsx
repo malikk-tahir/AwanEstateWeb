@@ -1,10 +1,7 @@
-"use client";
-
-import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import type { Project } from "@/data/projects";
 import { cn } from "@/lib/utils";
-import { ProjectView } from "./ProjectView";
 
 /** Staggered vertical offsets for the four cards (desktop only). */
 const layout = [
@@ -17,14 +14,13 @@ const layout = [
 type ProjectCardProps = {
   project: Project;
   className?: string;
-  onOpen: () => void;
 };
 
-function ProjectCard({ project, className, onOpen }: ProjectCardProps) {
+function ProjectCard({ project, className }: ProjectCardProps) {
   return (
     <article
       className={cn(
-        "group relative mb-5 cursor-pointer self-start rounded-[20px] bg-white p-2.5 shadow-[0_0_60px_-10px_rgb(0_0_0/0.2)] md:mb-[30px] lg:mb-0",
+        "group relative mb-5 self-start rounded-[20px] bg-white p-2.5 shadow-[0_0_60px_-10px_rgb(0_0_0/0.2)] md:mb-[30px] lg:mb-0",
         className,
       )}
     >
@@ -50,16 +46,14 @@ function ProjectCard({ project, className, onOpen }: ProjectCardProps) {
       <div className="mx-2.5 flex items-center justify-between gap-4 md:mx-5 md:mb-5 xl:mx-[30px]">
         <div>
           <h3 className="mb-1 text-[20px] sm:mb-2.5 sm:text-[25px] xl:text-[30px]">
-            {/* The ::after layer stretches the button over the whole card, so any click opens it. */}
-            <button
-              type="button"
-              onClick={onOpen}
-              aria-haspopup="dialog"
-              className="cursor-pointer text-left transition after:absolute after:inset-0 after:rounded-[20px] hover:text-brand focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-brand"
+            {/* The ::after layer stretches the link over the whole card, so any click opens it. */}
+            <Link
+              href={`/projects/${project.slug}`}
+              className="transition after:absolute after:inset-0 after:rounded-[20px] hover:text-brand focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-brand"
             >
               {project.title}
               <span className="sr-only">: view project details</span>
-            </button>
+            </Link>
           </h3>
           <span className="inline-block leading-none">{project.location}</span>
         </div>
@@ -72,22 +66,11 @@ function ProjectCard({ project, className, onOpen }: ProjectCardProps) {
 }
 
 export function ProjectsGrid({ projects }: { projects: Project[] }) {
-  const [selected, setSelected] = useState<Project | null>(null);
-
   return (
-    <>
-      <div className="grid gap-x-7.5 lg:grid-cols-12">
-        {projects.map((project, index) => (
-          <ProjectCard
-            key={project.title}
-            project={project}
-            className={layout[index % layout.length]}
-            onOpen={() => setSelected(project)}
-          />
-        ))}
-      </div>
-
-      <ProjectView project={selected} onClose={() => setSelected(null)} />
-    </>
+    <div className="grid gap-x-7.5 lg:grid-cols-12">
+      {projects.map((project, index) => (
+        <ProjectCard key={project.slug} project={project} className={layout[index % layout.length]} />
+      ))}
+    </div>
   );
 }

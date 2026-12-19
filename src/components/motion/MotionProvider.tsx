@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
+import { usePathname } from "next/navigation";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, ScrollSmoother, SplitText);
 
@@ -34,6 +35,8 @@ function readNumber(el: HTMLElement, key: string, fallback: number) {
 export function MotionProvider({ children }: { children: ReactNode }) {
   const wrapper = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
+  // The provider lives in the root layout, so animations are rebuilt for each page.
+  const pathname = usePathname();
 
   useGSAP(
     () => {
@@ -90,16 +93,19 @@ export function MotionProvider({ children }: { children: ReactNode }) {
           });
         });
 
-        // Smooth in-page anchor navigation, including links outside the wrapper.
+        // Smooth in-page anchor navigation ("#about" or "/#about" on the current page),
+        // including links outside the wrapper. Links to other pages are left to next/link.
         const onClick = (event: MouseEvent) => {
-          const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
-          const hash = link?.getAttribute("href");
-          if (!link || !hash || hash === "#") return;
-          const target = document.querySelector(hash);
+          const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href*="#"]');
+          if (!link) return;
+          const url = new URL(link.href);
+          if (url.origin !== location.origin || url.pathname !== location.pathname) return;
+          if (url.hash.length < 2) return;
+          const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
           if (!target) return;
           event.preventDefault();
           smoother.scrollTo(target, true, "top top");
-          history.replaceState(null, "", hash);
+          history.replaceState(null, "", url.hash);
         };
         // Capture phase: runs before next/link, which skips its own navigation
         // once the click is defaultPrevented, so ScrollSmoother does the scrolling.
@@ -171,7 +177,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
 
       return () => mm.revert();
     },
-    { scope: wrapper },
+    { scope: wrapper, dependencies: [pathname], revertOnUpdate: true },
   );
 
   return (

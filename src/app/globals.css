@@ -295,6 +295,17 @@
     }
   }
 
+  /* Project gallery slider: --per slides in view, --i is the current slide. */
+  .gallery-track {
+    --per: 1;
+    transform: translateX(calc(var(--i) * (100% + 20px) / var(--per) * -1));
+    @media (width >= 568px) { --per: 2; }
+    @media (width >= 768px) { --per: 3; }
+  }
+  .gallery-slide {
+    width: calc((100% - (var(--per) - 1) * 20px) / var(--per));
+  }
+
   /* ---------- Team carousel ----------
      Active card is --w wide; neighbours are scaled by --s and spaced by --gap.
      Each card sets --a (side: -1/0/1), --b (extra slots away) and --k (scale).

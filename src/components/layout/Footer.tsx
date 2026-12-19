@@ -15,17 +15,17 @@ type FooterColumn = {
 const columns: FooterColumn[] = [
   {
     title: "Explore",
-    links: mainNav.filter((item) => item.href !== "#home"),
+    links: mainNav.filter((item) => item.href !== "/#home"),
     className: "sm:col-span-4 md:col-span-5 lg:col-span-2",
   },
   {
     title: "Services",
-    links: services.map((service) => ({ label: service.title, href: "#services" })),
+    links: services.map((service) => ({ label: service.title, href: "/#services" })),
     className: "sm:col-span-8 md:col-span-7 lg:col-span-3",
   },
   {
     title: "Properties",
-    links: projects.map((project) => ({ label: project.category, href: "#projects" })),
+    links: projects.map((project) => ({ label: project.category, href: `/projects/${project.slug}` })),
     className: "sm:col-span-4 md:col-span-5 lg:col-span-2",
   },
 ];
@@ -85,12 +85,14 @@ export function Footer() {
           </div>
           <address className="not-italic sm:col-span-7 md:col-span-4">
             <p className="mb-2.5 text-ink sm:mb-0">
-              Phone:{" "}
-              <a href={contact.phoneHref} className="font-medium hover:text-brand hover:underline">
-                {contact.phoneDisplay}
-              </a>{" "}
-              {contact.addressLine1} <br className="max-lg:hidden" />
-              {contact.addressLine2}
+              <span className="block">
+                Phone:{" "}
+                <a href={contact.phoneHref} className="font-medium hover:text-brand hover:underline">
+                  {contact.phoneDisplay}
+                </a>
+              </span>
+              <span className="block">{contact.addressLine1}</span>
+              <span className="block">{contact.addressLine2}</span>
             </p>
           </address>
           <p className="text-ink sm:col-span-5 md:col-span-4 xl:col-span-3">
